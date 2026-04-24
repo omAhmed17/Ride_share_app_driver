@@ -1,1 +1,71 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"rideshare-app-485711","appId":"1:668033377863:android:dd242b801a73b2c9767362","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"rideshare-app-485711","configurations":{"android":"1:668033377863:android:dd242b801a73b2c9767362","ios":"1:668033377863:ios:ae2aa0da1e4e2e31767362","macos":"1:668033377863:ios:ae2aa0da1e4e2e31767362","web":"1:668033377863:web:6943e410973b7687767362","windows":"1:668033377863:web:61705a8a9b97e348767362"}}}}}}
+{
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(png|jpg|jpeg|gif|svg|webp|woff|woff2|ttf|eot|otf|wasm)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000"
+          }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin-allow-popups"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "object-src 'none'; base-uri 'self';"
+          }
+        ]
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {"platforms":{"android":{"default":{"projectId":"rideshare-app-485711","appId":"1:668033377863:android:dd242b801a73b2c9767362","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"rideshare-app-485711","configurations":{"android":"1:668033377863:android:dd242b801a73b2c9767362","ios":"1:668033377863:ios:ae2aa0da1e4e2e31767362","macos":"1:668033377863:ios:ae2aa0da1e4e2e31767362","web":"1:668033377863:web:6943e410973b7687767362","windows":"1:668033377863:web:61705a8a9b97e348767362"}}}}}
+}

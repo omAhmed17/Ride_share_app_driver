@@ -154,7 +154,14 @@ class _SidebarState extends State<Sidebar> {
             padding: const EdgeInsets.all(24.0),
             child: Row(
               children: [
-                const Icon(Icons.shield, color: Color(0xFF1B59F8), size: 32),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2952FF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.admin_panel_settings, color: Colors.white),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -169,9 +176,9 @@ class _SidebarState extends State<Sidebar> {
             ),
           ),
           _buildMenuItem(Icons.dashboard, "Dashboard"),
-          _buildMenuItem(Icons.card_giftcard, "Bonuses"),
-          _buildMenuItem(Icons.card_giftcard, "BonusRider"),
-          _buildMenuItem(Icons.verified_user, "Accept Driver"),
+          _buildMenuItem(Icons.card_giftcard, "Driver Bonuses"),
+          _buildMenuItem(Icons.discount, "Rider Discounts"),
+          _buildMenuItem(Icons.verified_user, "Pending Verifications"),
           const Spacer(),
           const Divider(height: 1),
           _buildMenuItem(Icons.logout, "Logout"),
@@ -198,13 +205,13 @@ class _SidebarState extends State<Sidebar> {
             if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
               Navigator.pop(context);
             }
-            if (title == "Bonuses") {
+            if (title == "Driver Bonuses") {
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const BonusPage()));
             } 
-            else if (title == "BonusRider") {
+            else if (title == "Rider Discounts") {
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const BonusPageRider()));
             }
-            else if (title == "Accept Driver") {
+            else if (title == "Pending Verifications") {
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AcceptDriverPage()));
             }
             else if (title == "Logout") {

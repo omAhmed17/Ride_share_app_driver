@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'DashboardPage.dart';
 import 'signInWithEmailAndPassword.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -22,17 +24,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool isMobile = MediaQuery.of(context).size.width < 800;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Row(
         children: [
-          // Left Side: Image
-          Expanded(
-            flex: 3,
-            child: InteractiveHeroImage(),
-          ),
+          if (!isMobile)
+            Expanded(
+              flex: 3,
+              child: InteractiveHeroImage(),
+            ),
           
-          // The right side is the login form
           Expanded(
             flex: 2,
             child: Padding(
@@ -48,7 +51,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Logo & Brand Name
                             Row(
                               children: [
                                 Container(
@@ -76,12 +78,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 40),
                             
-                            const Text(
+                            Text(
                               'Welcome Back',
                               style: TextStyle(
-                                fontSize: 50,
+                                fontSize: isMobile ? 36 : 50,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
+                                color: const Color(0xFF0F172A),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -98,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             _buildLabel('EMAIL ADDRESS'),
                             const SizedBox(height: 8),
                             _buildTextField(
-                              hintText: 'commander@fleet.com',
+                              hintText: 'user@gmail.com',
                               icon: Icons.alternate_email,
                               controller: _emailController,
                             ),
@@ -121,10 +123,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 onPressed: () async {
                                  final user = await AuthService().loginWithEmail(_emailController.text.trim(), _passwordController.text.trim());
                                  if (user != null) {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => const DashboardPage()),
-                                  );
+                                  if (context.mounted) {
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => const DashboardPage()),
+                                    );
+                                  }
                                  }
                                  else {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -156,13 +160,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 24,
+                    runSpacing: 12,
                     children: [
                       _buildFooterLink('PRIVACY POLICY'),
-                      const SizedBox(width: 24),
                       _buildFooterLink('TERMS OF SERVICE'),
-                      const SizedBox(width: 24),
                       _buildFooterLink('SECURITY'),
                     ],
                   )
@@ -250,10 +254,9 @@ class _InteractiveHeroImageState extends State<InteractiveHeroImage> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. The Zooming Image
-          ClipRect( // Keeps the zoomed image from spilling over
+          ClipRect( 
             child: AnimatedScale(
-              scale: _isHovered ? 1.05 : 1.0, // Zooms in 5% on hover
+              scale: _isHovered ? 1.05 : 1.0, 
               duration: const Duration(milliseconds: 400),
               curve: Curves.easeOutCubic,
               child: Container(
@@ -267,7 +270,6 @@ class _InteractiveHeroImageState extends State<InteractiveHeroImage> {
             ),
           ),
           
-          // 2. The Animated Dark Gradient Overlay
           AnimatedOpacity(
             opacity: _isHovered ? 1.0 : 0.0,
             duration: const Duration(milliseconds: 300),
@@ -285,11 +287,10 @@ class _InteractiveHeroImageState extends State<InteractiveHeroImage> {
             ),
           ),
 
-          // 3. The Animated Text/Content
           AnimatedPositioned(
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeOutBack,
-            bottom: _isHovered ? 60 : 40, // Slides up slightly on hover
+            bottom: _isHovered ? 60 : 40, 
             left: 40,
             right: 40,
             child: AnimatedOpacity(
@@ -312,7 +313,7 @@ class _InteractiveHeroImageState extends State<InteractiveHeroImage> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    '"Midnight Fleet has increased our routing efficiency by 42% across all regional hubs."',
+                    '"Welcome to our system."',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -322,7 +323,7 @@ class _InteractiveHeroImageState extends State<InteractiveHeroImage> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '— Sarah Jenkins, VP of Logistics',
+                    '—Omar Ahmed, Seif Tarek',
                     style: TextStyle(color: Colors.white70, fontSize: 16),
                   ),
                 ],

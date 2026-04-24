@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'DashboardPage.dart';
 import 'bonus_page_rider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'login_page.dart';
 import 'accept_driver.dart';
 
@@ -18,6 +20,9 @@ class _BonusPageState extends State<BonusPage> {
 
   final TextEditingController _targetTripsController = TextEditingController();
   final TextEditingController _bonusAmountController = TextEditingController();
+
+  String _lastUpdatedBy = "Never";
+  DateTime? _lastUpdated;
 
   @override
   void initState() {
@@ -45,6 +50,8 @@ class _BonusPageState extends State<BonusPage> {
           _bonusAmountController.text = data?['bonusAmount']?.toString() ?? "250";
           _minimumRating = (data?['ratingThreshold'] ?? 4.8).toDouble().clamp(3.0, 5.0);
           _selectedSchedule = data?['payoutSchedule'] ?? 'Weekly';
+          _lastUpdatedBy = data?['lastUpdatedBy'] ?? "System Admin";
+          _lastUpdated = (data?['lastUpdated'] as Timestamp?)?.toDate();
         });
       }
     } catch (e) {
@@ -54,13 +61,17 @@ class _BonusPageState extends State<BonusPage> {
 
   Future<void> _saveSettings() async {
     try {
+      final String currentAdminId = FirebaseAuth.instance.currentUser?.uid ?? "Unknown Admin";
       await FirebaseFirestore.instance.collection('settings').doc('bonus_config').set({
         'targetTrips': int.tryParse(_targetTripsController.text) ?? 100,
         'bonusAmount': double.tryParse(_bonusAmountController.text) ?? 250.0,
         'ratingThreshold': _minimumRating,
         'payoutSchedule': _selectedSchedule,
         'lastUpdated': FieldValue.serverTimestamp(),
+        'lastUpdatedBy': currentAdminId,
       });
+
+      _fetchSettings(); // Refresh to show latest update info
       
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Changes saved successfully!")),
@@ -83,7 +94,7 @@ class _BonusPageState extends State<BonusPage> {
               iconTheme: const IconThemeData(color: Colors.black),
               elevation: 0,
             ),
-      drawer: isDesktop ? null : const Drawer(child: Sidebar(activeItem: 'Bonuses')),
+      drawer: isDesktop ? null : const Drawer(child: Sidebar(activeItem: 'Driver Bonuses')),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -91,7 +102,7 @@ class _BonusPageState extends State<BonusPage> {
           if (isDesktop)
             const Expanded(
               flex: 2,
-              child: Sidebar(activeItem: 'Bonuses'),
+              child: Sidebar(activeItem: 'Driver Bonuses'),
             ),
           // Main Content
           Expanded(
@@ -236,6 +247,10 @@ class _BonusPageState extends State<BonusPage> {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          ],
           decoration: InputDecoration(
             filled: true,
             fillColor: Colors.grey[50],
@@ -477,7 +492,9 @@ class _BonusPageState extends State<BonusPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  "Last updated: Oct 24, 2023 by System Admin",
+                  _lastUpdated != null 
+                    ? "Last updated: ${_lastUpdated!.day}/${_lastUpdated!.month}/${_lastUpdated!.year} by $_lastUpdatedBy"
+                    : "Last updated: Never",
                   style: TextStyle(color: Colors.grey[400], fontSize: 12),
                 ),
               ),
@@ -542,11 +559,18 @@ class Sidebar extends StatelessWidget {
       color: Colors.white,
       child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(24.0),
+          Padding(
+            padding: const EdgeInsets.all(24.0),
             child: Row(
               children: [
-                const Icon(Icons.shield, color: Color(0xFF2563EB), size: 32),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2952FF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.admin_panel_settings, color: Colors.white),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -561,9 +585,9 @@ class Sidebar extends StatelessWidget {
             ),
           ),
           _buildMenuItem(context, Icons.dashboard_outlined, "Dashboard", activeItem == 'Dashboard'),
-          _buildMenuItem(context, Icons.card_giftcard, "Bonuses", activeItem == 'Bonuses'),
-          _buildMenuItem(context, Icons.card_giftcard, "BonusRider", activeItem == 'BonusRider'),
-          _buildMenuItem(context, Icons.verified_user, "Accept Driver", activeItem == 'Accept Driver'),
+          _buildMenuItem(context, Icons.card_giftcard, "Driver Bonuses", activeItem == 'Driver Bonuses'),
+          _buildMenuItem(context, Icons.discount, "Rider Discounts", activeItem == 'Rider Discounts'),
+          _buildMenuItem(context, Icons.verified_user, "Pending Verifications", activeItem == 'Pending Verifications'),
           const Spacer(),
           const Divider(),
           _buildMenuItem(context, Icons.logout, "Logout", activeItem == 'Logout'),
@@ -592,11 +616,11 @@ class Sidebar extends StatelessWidget {
             }
             if (title == "Dashboard") {
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const DashboardPage()));
-            } else if (title == "BonusRider") {
+            } else if (title == "Rider Discounts") {
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const BonusPageRider()));
-            } else if (title == "Bonuses") {
+            } else if (title == "Driver Bonuses") {
               // already here
-            } else if (title == "Accept Driver") {
+            } else if (title == "Pending Verifications") {
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AcceptDriverPage()));
             } else if (title == "Logout") {
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
@@ -636,27 +660,6 @@ class Header extends StatelessWidget {
           if (!isMobile)
             Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.grey)),
           const Spacer(),
-          Expanded(
-            child: Container(
-              height: 40,
-              decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(8)),
-              child: const TextField(
-                decoration: InputDecoration(
-                  hintText: "Search...",
-                  prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 10),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 24),
-          IconButton(
-            icon: const Icon(Icons.notifications_none, color: Colors.grey),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("No new notifications")));
-            },
-          ),
         ],
       ),
     );
